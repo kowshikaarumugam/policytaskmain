@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">PolicyDesk</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_headline">Policy Governance &amp; AI Triage</string>
+    <string name="auth_subheadline">Ground every support reply in verified company policies, route high-risk exceptions for human sign-off, and keep an immutable audit trail.</string>
+    <string name="nav_ask">Ask AI</string>
+    <string name="nav_tickets">Tickets</string>
+    <string name="nav_approvals">Approvals</string>
+    <string name="nav_policies">Policies</string>
+    <string name="sign_out">Sign out</string>
+</resources>

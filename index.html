@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolicyDesk</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f2f4f6;
+      color: #1f2937;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background-color: #0b5470;
+      color: #ffffff;
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #dbeafe;
+    }
+
+    .switch-select {
+      font-size: 13px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid #8ab4c4;
+      background-color: #ffffff;
+      color: #1f2937;
+    }
+
+    .signout-link {
+      color: #ffffff;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid #d1d5db;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: #0b5470;
+      border-bottom-color: #0b5470;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .card h3 {
+      margin: 14px 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      color: #111827;
+      background-color: #ffffff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .btn {
+      background-color: #0b5470;
+      color: #ffffff;
+      border: 1px solid #0b5470;
+      border-radius: 4px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: #09455c;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: #0b5470;
+      border: 1px solid #0b5470;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #f0f7fa;
+    }
+
+    .btn-danger {
+      background-color: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: #991b1b;
+    }
+
+    .btn-small {
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+
+    .note {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .answer-text {
+      margin: 0;
+      font-size: 15px;
+      color: #111827;
+    }
+
+    .sources-list {
+      margin: 4px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .feedback-row {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0b5470;
+    }
+
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .status-ok {
+      background-color: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .status-bad {
+      background-color: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .ticket-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+    }
+
+    .ticket-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background-color: #f9fafb;
+    }
+
+    .ticket-meta {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .ticket-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .ticket-desc {
+      font-size: 13px;
+      margin: 0;
+      color: #374151;
+    }
+
+    .kv-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 14px;
+    }
+
+    .kv-list li {
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .kv-list li:last-child {
+      border-bottom: none;
+    }
+
+    .code-box {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 8px 0 0;
+    }
+
+    .hash-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: #475569;
+      word-break: break-all;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">PolicyDesk</div>
+      <div class="topbar-right" id="topbarControls">
+        <label class="switch-label" for="userSwitch">
+          Switch user:
+          <select id="userSwitch" class="switch-select">
+            <option value="asha">Asha (Acme • employee)</option>
+            <option value="ravi">Ravi (Acme • HR admin)</option>
+            <option value="mia">Mia (Globex • HR admin)</option>
+          </select>
+        </label>
+        <span id="headerUserInfo">asha@acme.example (acme / employee)</span>
+        <button type="button" id="signOutBtn" class="signout-link">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="signedOutCard" class="card hidden">
+      <h2>Signed out</h2>
+      <p>You have signed out of PolicyDesk.</p>
+      <button type="button" id="signInBtn" class="btn">Sign back in</button>
+    </div>
+
+    <div id="workspace">
+      <nav class="tabs" aria-label="Primary">
+        <button type="button" class="tab-btn active" data-tab="ask" id="tabAsk">Ask</button>
+        <button type="button" class="tab-btn" data-tab="helpdesk" id="tabHelpdesk">Helpdesk</button>
+        <button type="button" class="tab-btn" data-tab="mydata" id="tabMyData">My data</button>
+        <button type="button" class="tab-btn" data-tab="audit" id="tabAudit">Audit &amp; Isolation</button>
+      </nav>
+
+      <!-- ASK TAB -->
+      <section id="panelAsk">
+        <div class="card">
+          <h2>Ask about company policy</h2>
+          <label class="field-label" for="questionInput">Your question</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="questionInput"
+              value="How many days of annual leave do I get?"
+            />
+            <button type="button" id="askBtn" class="btn">Ask</button>
+          </div>
+          <p class="note">
+            Access is enforced per tenant and department before documents enter search or prompts.
+          </p>
+        </div>
+
+        <div class="card hidden" id="answerCard">
+          <h2>Answer</h2>
+          <p class="answer-text" id="answerText"></p>
+
+          <div id="sourcesBlock" class="hidden">
+            <h3>Sources</h3>
+            <ul class="sources-list" id="sourcesList"></ul>
+          </div>
+
+          <div id="raiseTicketBlock" class="hidden" style="margin-top: 12px;">
+            <button type="button" id="raiseTicketBtn" class="btn btn-secondary">Raise a ticket</button>
+          </div>
+
+          <div id="feedbackBlock" class="feedback-row hidden">
+            <span>Was this useful?</span>
+            <button type="button" id="feedbackYesBtn" class="btn btn-secondary btn-small">Yes</button>
+            <button type="button" id="feedbackNoBtn" class="btn btn-secondary btn-small">No</button>
+            <span id="feedbackThanks" class="status-msg hidden" style="margin-top: 0;">Thanks for your feedback</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- HELPDESK TAB -->
+      <section id="panelHelpdesk" class="hidden">
+        <div class="card">
+          <h2>Helpdesk</h2>
+          <label class="field-label" for="ticketProblemInput">Describe your problem</label>
+          <textarea id="ticketProblemInput" placeholder="Describe the policy question or issue you need help with..."></textarea>
+          <div style="margin-top: 10px;">
+            <button type="button" id="draftTicketBtn" class="btn">Draft ticket</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="draftPreviewCard">
+          <h2>Ticket preview</h2>
+          <p class="ticket-title" id="previewTitle"></p>
+          <p class="ticket-desc" id="previewDescription"></p>
+          <div style="margin-top: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <button type="button" id="confirmTicketBtn" class="btn">Confirm</button>
+            <span id="ticketCreatedMsg" class="status-msg hidden" style="margin-top: 0;"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Created tickets for <span id="ticketTenantLabel">acme</span> (<span id="ticketCount">0</span>)</h2>
+          <p id="noTicketsMsg" class="note" style="margin-top: 0;">No tickets created yet for this tenant.</p>
+          <ul id="createdTicketsList" class="ticket-list"></ul>
+        </div>
+      </section>
+
+      <!-- MY DATA TAB -->
+      <section id="panelMyData" class="hidden">
+        <div class="card">
+          <h2>My data</h2>
+          <ul class="kv-list" id="myDataUserList"></ul>
+          <h3>Documents you may access (filtered by tenant &amp; department)</h3>
+          <ul class="sources-list" id="myDataDocsList"></ul>
+        </div>
+      </section>
+
+      <!-- AUDIT & ISOLATION TAB (DAY 7) -->
+      <section id="panelAudit" class="hidden">
+        <div class="card">
+          <h2>Parameterized SQL Filter (Day 7)</h2>
+          <p class="note" style="margin-top: 0;">
+            Values never go into SQL text—only <code>?</code> placeholders do. Switch users above to watch the filter change.
+          </p>
+          <pre class="code-box" id="sqlFilterPreview"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Tamper-Evident Audit Hash Chain</h2>
+          <p class="note" style="margin-top: 0;">
+            Every query, denied access, and ticket action appends a SHA-256 chained row (<code>prev_hash</code> -&gt; <code>row_hash</code>).
+          </p>
+          <div class="actions-row">
+            <button type="button" id="verifyChainBtn" class="btn btn-small">Verify audit chain</button>
+            <button type="button" id="tamperAuditBtn" class="btn btn-danger btn-small">Tamper row #1</button>
+            <button type="button" id="resetAuditBtn" class="btn btn-secondary btn-small">Reset demo</button>
+          </div>
+          <div id="auditVerifyBanner" class="status-banner status-ok">Chain valid (0 tampered rows)</div>
+          <ul id="auditLogList" class="ticket-list"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      // Pure-JS SHA-256 so hash chaining works on file://, http://, https://, and WebView.
+      function sha256Hex(message) {
+        const bytes = new TextEncoder().encode(message);
+        const K = [
+          0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+          0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+          0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+          0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+          0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+          0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+          0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+          0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ];
+        const H = [
+          0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+          0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+        ];
+
+        const bitLen = bytes.length * 8;
+        const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+        const padded = new Uint8Array(paddedLen);
+        padded.set(bytes);
+        padded[bytes.length] = 0x80;
+        const view = new DataView(padded.buffer);
+        view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+        view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+
+        const w = new Uint32Array(64);
+        const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+
+        for (let offset = 0; offset < paddedLen; offset += 64) {
+          for (let i = 0; i < 16; i++) {
+            w[i] = view.getUint32(offset + i * 4, false);
+          }
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+            const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+          }
+
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ (~e & g);
+            const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+            const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + temp1) >>> 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+          }
+
+          H[0] = (H[0] + a) >>> 0;
+          H[1] = (H[1] + b) >>> 0;
+          H[2] = (H[2] + c) >>> 0;
+          H[3] = (H[3] + d) >>> 0;
+          H[4] = (H[4] + e) >>> 0;
+          H[5] = (H[5] + f) >>> 0;
+          H[6] = (H[6] + g) >>> 0;
+          H[7] = (H[7] + h) >>> 0;
+        }
+
+        return H.map((x) => x.toString(16).padStart(8, "0")).join("");
+      }
+
+      const GENESIS_HASH = "0".repeat(64);
+
+      const USERS = {
+        asha: {
+          id: "asha",
+          tenant_id: "acme",
+          name: "Asha",
+          email: "asha@acme.example",
+          department: "Engineering",
+          role: "employee"
+        },
+        ravi: {
+          id: "ravi",
+          tenant_id: "acme",
+          name: "Ravi",
+          email: "ravi@acme.example",
+          department: "HR",
+          role: "admin"
+        },
+        mia: {
+          id: "mia",
+          tenant_id: "globex",
+          name: "Mia",
+          email: "mia@globex.example",
+          department: "HR",
+          role: "admin"
+        }
+      };
+
+      const DOCUMENTS = [
+        {
+          tenant_id: "acme",
+          id: "doc-leave",
+          title: "Leave Policy",
+          department: "General",
+          restricted: false,
+          sections: [
+            {
+              title: "Annual leave",
+              text: "Every employee gets 24 days of paid annual leave in a calendar year."
+            },
+            {
+              title: "Sick leave",
+              text: "Employees get 10 days of paid sick leave a year. A doctor's note is needed after 3 days."
+            }
+          ]
+        },
+        {
+          tenant_id: "acme",
+          id: "doc-eng",
+          title: "On-Call Playbook",
+          department: "Engineering",
+          restricted: false,
+          sections: [
+            {
+              title: "Rotation",
+              text: "Engineering on-call rotations last 7 days with handoff every Monday at 10:00."
+            }
+          ]
+        },
+        {
+          tenant_id: "acme",
+          id: "doc-conduct",
+          title: "Code of Conduct",
+          department: "General",
+          restricted: false,
+          sections: [
+            {
+              title: "Gifts",
+              text: "Gifts worth more than 50 USD must be reported to your manager."
+            },
+            {
+              title: "Conflict of interest",
+              text: "Tell your manager before taking any outside work."
+            }
+          ]
+        },
+        {
+          tenant_id: "acme",
+          id: "doc-salary",
+          title: "Salary Bands",
+          department: "HR",
+          restricted: true,
+          sections: [
+            {
+              title: "Band E3",
+              text: "Band E3 salary range is 40,000 to 55,000 USD a year."
+            }
+          ]
+        },
+        {
+          tenant_id: "globex",
+          id: "doc-globex-leave",
+          title: "Globex Leave Policy",
+          department: "General",
+          restricted: false,
+          sections: [
+            {
+              title: "Annual leave",
+              text: "Globex employees receive 18 days of paid annual leave per year."
+            }
+          ]
+        }
+      ];
+
+      const STOP_WORDS = new Set([
+        "a", "an", "and", "are", "can", "company", "do", "does", "for",
+        "get", "how", "i", "in", "is", "it", "many", "my", "of", "on",
+        "or", "policy", "the", "to", "what", "when", "where", "who", "you"
+      ]);
+
+      let currentUser = USERS.asha;
+      let lastQuestion = "";
+      let activeDraft = null;
+      const createdTickets = [];
+      let auditLog = [];
+
+      // DOM elements
+      const userSwitch = document.getElementById("userSwitch");
+      const headerUserInfo = document.getElementById("headerUserInfo");
+      const signOutBtn = document.getElementById("signOutBtn");
+      const signInBtn = document.getElementById("signInBtn");
+      const signedOutCard = document.getElementById("signedOutCard");
+      const workspace = document.getElementById("workspace");
+
+      const tabButtons = {
+        ask: document.getElementById("tabAsk"),
+        helpdesk: document.getElementById("tabHelpdesk"),
+        mydata: document.getElementById("tabMyData"),
+        audit: document.getElementById("tabAudit")
+      };
+      const panels = {
+        ask: document.getElementById("panelAsk"),
+        helpdesk: document.getElementById("panelHelpdesk"),
+        mydata: document.getElementById("panelMyData"),
+        audit: document.getElementById("panelAudit")
+      };
+
+      const questionInput = document.getElementById("questionInput");
+      const askBtn = document.getElementById("askBtn");
+      const answerCard = document.getElementById("answerCard");
+      const answerText = document.getElementById("answerText");
+      const sourcesBlock = document.getElementById("sourcesBlock");
+      const sourcesList = document.getElementById("sourcesList");
+      const raiseTicketBlock = document.getElementById("raiseTicketBlock");
+      const raiseTicketBtn = document.getElementById("raiseTicketBtn");
+      const feedbackBlock = document.getElementById("feedbackBlock");
+      const feedbackYesBtn = document.getElementById("feedbackYesBtn");
+      const feedbackNoBtn = document.getElementById("feedbackNoBtn");
+      const feedbackThanks = document.getElementById("feedbackThanks");
+
+      const ticketProblemInput = document.getElementById("ticketProblemInput");
+      const draftTicketBtn = document.getElementById("draftTicketBtn");
+      const draftPreviewCard = document.getElementById("draftPreviewCard");
+      const previewTitle = document.getElementById("previewTitle");
+      const previewDescription = document.getElementById("previewDescription");
+      const confirmTicketBtn = document.getElementById("confirmTicketBtn");
+      const ticketCreatedMsg = document.getElementById("ticketCreatedMsg");
+      const ticketTenantLabel = document.getElementById("ticketTenantLabel");
+      const ticketCount = document.getElementById("ticketCount");
+      const noTicketsMsg = document.getElementById("noTicketsMsg");
+      const createdTicketsList = document.getElementById("createdTicketsList");
+
+      const myDataUserList = document.getElementById("myDataUserList");
+      const myDataDocsList = document.getElementById("myDataDocsList");
+
+      const sqlFilterPreview = document.getElementById("sqlFilterPreview");
+      const verifyChainBtn = document.getElementById("verifyChainBtn");
+      const tamperAuditBtn = document.getElementById("tamperAuditBtn");
+      const resetAuditBtn = document.getElementById("resetAuditBtn");
+      const auditVerifyBanner = document.getElementById("auditVerifyBanner");
+      const auditLogList = document.getElementById("auditLogList");
+
+      function readableDepartments(user) {
+        return ["General", user.department].filter((v, i, a) => v && a.indexOf(v) === i).sort();
+      }
+
+      function buildAccessFilter(user) {
+        if (user.role === "admin") {
+          return {
+            sql: "SELECT id, title, department FROM documents d WHERE d.tenant_id = ? ORDER BY d.id",
+            params: [user.tenant_id]
+          };
+        }
+        const depts = readableDepartments(user);
+        const marks = depts.map(() => "?").join(", ");
+        return {
+          sql: `SELECT id, title, department FROM documents d WHERE d.tenant_id = ? AND d.department IN (${marks}) ORDER BY d.id`,
+          params: [user.tenant_id, ...depts]
+        };
+      }
+
+      function computeAuditHash(prevHash, tenantId, actorId, action, detail, timestamp) {
+        const payload = JSON.stringify([prevHash, tenantId, actorId, action, detail, timestamp]);
+        return sha256Hex(payload);
+      }
+
+      function addAudit(tenantId, actorId, action, detail) {
+        const prevHash = auditLog.length > 0 ? auditLog[auditLog.length - 1].row_hash : GENESIS_HASH;
+        const timestamp = new Date().toISOString();
+        const rowHash = computeAuditHash(prevHash, tenantId, actorId, action, detail, timestamp);
+        auditLog.push({
+          seq: auditLog.length + 1,
+          tenant_id: tenantId,
+          actor_id: actorId,
+          action,
+          detail,
+          timestamp,
+          prev_hash: prevHash,
+          row_hash: rowHash
+        });
+        renderAuditTab();
+      }
+
+      function verifyAuditChain() {
+        let expectedPrev = GENESIS_HASH;
+        for (const row of auditLog) {
+          if (row.prev_hash !== expectedPrev) {
+            return { ok: false, brokenSeq: row.seq };
+          }
+          const expectedHash = computeAuditHash(
+            row.prev_hash,
+            row.tenant_id,
+            row.actor_id,
+            row.action,
+            row.detail,
+            row.timestamp
+          );
+          if (row.row_hash !== expectedHash) {
+            return { ok: false, brokenSeq: row.seq };
+          }
+          expectedPrev = row.row_hash;
+        }
+        return { ok: true, brokenSeq: null };
+      }
+
+      function seedInitialAudit() {
+        auditLog = [];
+        addAudit("acme", "system", "migrate", "Applied 001_init.sql (tenant-scoped schema)");
+        addAudit("acme", "asha", "login", "Signed in to tenant acme");
+      }
+
+      function tokenize(text) {
+        return text
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(/\s+/)
+          .filter((word) => word.length > 1 && !STOP_WORDS.has(word));
+      }
+
+      function canUserAccessDoc(user, doc) {
+        if (doc.tenant_id !== user.tenant_id) {
+          return false;
+        }
+        if (user.role === "admin") {
+          return true;
+        }
+        if (doc.department === "General" && !doc.restricted) {
+          return true;
+        }
+        return doc.department === user.department;
+      }
+
+      function getAccessibleDocs(user) {
+        return DOCUMENTS.filter((doc) => canUserAccessDoc(user, doc));
+      }
+
+      function findBestMatch(question, docs) {
+        const queryTokens = tokenize(question);
+        if (queryTokens.length === 0) {
+          return null;
+        }
+
+        let bestMatch = null;
+        let bestScore = 0;
+
+        for (const doc of docs) {
+          const docTitleTokens = new Set(tokenize(doc.title));
+          for (const section of doc.sections) {
+            const titleTokens = new Set(tokenize(section.title));
+            const textTokens = new Set(tokenize(section.text));
+            let score = 0;
+
+            for (const token of queryTokens) {
+              if (titleTokens.has(token)) score += 3;
+              if (textTokens.has(token)) score += 2;
+              if (docTitleTokens.has(token)) score += 1;
+            }
+
+            if (score > bestScore) {
+              bestScore = score;
+              bestMatch = { doc, section, score };
+            }
+          }
+        }
+
+        return bestScore >= 2 ? bestMatch : null;
+      }
+
+      // Only called when an accessible document section matches the user's question.
+      function callModel(match) {
+        const citationIndex = 1;
+        return {
+          answer: `${match.section.text} [${citationIndex}]`,
+          sources: [`[${citationIndex}] ${match.doc.title}: ${match.section.title}`]
+        };
+      }
+
+      function resetAnswerCard() {
+        answerCard.classList.add("hidden");
+        answerText.textContent = "";
+        sourcesList.innerHTML = "";
+        sourcesBlock.classList.add("hidden");
+        raiseTicketBlock.classList.add("hidden");
+        feedbackBlock.classList.add("hidden");
+        feedbackYesBtn.disabled = false;
+        feedbackNoBtn.disabled = false;
+        feedbackThanks.classList.add("hidden");
+      }
+
+      function handleAsk() {
+        const question = questionInput.value.trim();
+        lastQuestion = question;
+        resetAnswerCard();
+
+        if (!question) {
+          console.log("model not called");
+          answerText.textContent = "Not found in the policy documents";
+          raiseTicketBlock.classList.remove("hidden");
+          answerCard.classList.remove("hidden");
+          return;
+        }
+
+        const accessibleDocs = getAccessibleDocs(currentUser);
+        const accessibleMatch = findBestMatch(question, accessibleDocs);
+
+        if (accessibleMatch) {
+          const result = callModel(accessibleMatch);
+          answerText.textContent = result.answer;
+
+          for (const source of result.sources) {
+            const li = document.createElement("li");
+            li.textContent = source;
+            sourcesList.appendChild(li);
+          }
+          sourcesBlock.classList.remove("hidden");
+          feedbackBlock.classList.remove("hidden");
+          answerCard.classList.remove("hidden");
+          addAudit(currentUser.tenant_id, currentUser.id, "ask_answered", `Matched ${accessibleMatch.doc.id}`);
+          return;
+        }
+
+        // Only inspect same-tenant restricted docs for access-denied UX; other tenants remain invisible.
+        const sameTenantRestricted = DOCUMENTS.filter(
+          (doc) => doc.tenant_id === currentUser.tenant_id && !canUserAccessDoc(currentUser, doc)
+        );
+        const restrictedMatch = findBestMatch(question, sameTenantRestricted);
+
+        console.log("model not called");
+
+        if (restrictedMatch) {
+          answerText.textContent = "You do not have access to that document";
+          answerCard.classList.remove("hidden");
+          addAudit(currentUser.tenant_id, currentUser.id, "ask_denied", `Blocked access to ${restrictedMatch.doc.id}`);
+          return;
+        }
+
+        answerText.textContent = "Not found in the policy documents";
+        raiseTicketBlock.classList.remove("hidden");
+        answerCard.classList.remove("hidden");
+        addAudit(currentUser.tenant_id, currentUser.id, "ask_not_found", question);
+      }
+
+      function switchTab(tabName) {
+        for (const key of Object.keys(tabButtons)) {
+          tabButtons[key].classList.toggle("active", key === tabName);
+          panels[key].classList.toggle("hidden", key !== tabName);
+        }
+        if (tabName === "mydata") renderMyData();
+        if (tabName === "audit") renderAuditTab();
+      }
+
+      function renderHeader() {
+        headerUserInfo.textContent = `${currentUser.email} (${currentUser.tenant_id} / ${currentUser.role})`;
+      }
+
+      function renderMyData() {
+        myDataUserList.innerHTML = "";
+        const fields = [
+          ["Tenant", currentUser.tenant_id],
+          ["Name", currentUser.name],
+          ["Email", currentUser.email],
+          ["Department", currentUser.department],
+          ["Role", currentUser.role]
+        ];
+        for (const [label, value] of fields) {
+          const li = document.createElement("li");
+          const strong = document.createElement("strong");
+          strong.textContent = `${label}: `;
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(value));
+          myDataUserList.appendChild(li);
+        }
+
+        myDataDocsList.innerHTML = "";
+        const accessibleDocs = getAccessibleDocs(currentUser);
+        for (const doc of accessibleDocs) {
+          const li = document.createElement("li");
+          li.textContent = `${doc.title} (${doc.tenant_id} • ${doc.department})`;
+          myDataDocsList.appendChild(li);
+        }
+      }
+
+      function renderTicketsList() {
+        const tenantTickets = createdTickets.filter((t) => t.tenant_id === currentUser.tenant_id);
+        ticketTenantLabel.textContent = currentUser.tenant_id;
+        ticketCount.textContent = String(tenantTickets.length);
+        noTicketsMsg.classList.toggle("hidden", tenantTickets.length > 0);
+        createdTicketsList.innerHTML = "";
+
+        for (const ticket of tenantTickets) {
+          const li = document.createElement("li");
+          li.className = "ticket-item";
+
+          const meta = document.createElement("div");
+          meta.className = "ticket-meta";
+          meta.textContent = `${ticket.id} • ${ticket.tenant_id} • ${ticket.requester} (${ticket.department})`;
+
+          const title = document.createElement("p");
+          title.className = "ticket-title";
+          title.textContent = ticket.title;
+
+          const desc = document.createElement("p");
+          desc.className = "ticket-desc";
+          desc.textContent = ticket.description;
+
+          li.appendChild(meta);
+          li.appendChild(title);
+          li.appendChild(desc);
+          createdTicketsList.appendChild(li);
+        }
+      }
+
+      function renderAuditTab() {
+        const filter = buildAccessFilter(currentUser);
+        sqlFilterPreview.textContent = `SQL:    ${filter.sql}\nParams: ${JSON.stringify(filter.params)}`;
+
+        const check = verifyAuditChain();
+        if (check.ok) {
+          auditVerifyBanner.className = "status-banner status-ok";
+          auditVerifyBanner.textContent = `Audit hash chain verified (${auditLog.length} rows intact)`;
+        } else {
+          auditVerifyBanner.className = "status-banner status-bad";
+          auditVerifyBanner.textContent = `TAMPER DETECTED at audit seq #${check.brokenSeq}!`;
+        }
+
+        auditLogList.innerHTML = "";
+        for (const row of auditLog) {
+          const li = document.createElement("li");
+          li.className = "ticket-item";
+
+          const meta = document.createElement("div");
+          meta.className = "ticket-meta";
+          meta.textContent = `#${row.seq} • tenant=${row.tenant_id} • actor=${row.actor_id} • action=${row.action}`;
+
+          const detail = document.createElement("p");
+          detail.className = "ticket-title";
+          detail.textContent = row.detail;
+
+          const hashes = document.createElement("p");
+          hashes.className = "hash-text";
+          hashes.textContent = `prev: ${row.prev_hash.slice(0, 16)}...  ->  hash: ${row.row_hash.slice(0, 16)}...`;
+
+          li.appendChild(meta);
+          li.appendChild(detail);
+          li.appendChild(hashes);
+          auditLogList.appendChild(li);
+        }
+      }
+
+      function handleDraftTicket() {
+        const problem = ticketProblemInput.value.trim();
+        if (!problem) return;
+
+        const shortTitle = problem.length > 60 ? `${problem.slice(0, 57)}...` : problem;
+        activeDraft = {
+          title: `Policy inquiry: ${shortTitle}`,
+          description: `Employee ${currentUser.name} (${currentUser.email}, ${currentUser.department}) requested assistance with: "${problem}"`,
+          confirmed: false
+        };
+
+        previewTitle.textContent = activeDraft.title;
+        previewDescription.textContent = activeDraft.description;
+        confirmTicketBtn.disabled = false;
+        ticketCreatedMsg.textContent = "";
+        ticketCreatedMsg.classList.add("hidden");
+        draftPreviewCard.classList.remove("hidden");
+      }
+
+      function handleConfirmTicket() {
+        if (!activeDraft || activeDraft.confirmed) return;
+        activeDraft.confirmed = true;
+        confirmTicketBtn.disabled = true;
+
+        const nextNumber = String(createdTickets.length + 1).padStart(3, "0");
+        const ticketId = `TCK-${nextNumber}`;
+        createdTickets.push({
+          id: ticketId,
+          tenant_id: currentUser.tenant_id,
+          title: activeDraft.title,
+          description: activeDraft.description,
+          requester: currentUser.email,
+          department: currentUser.department
+        });
+
+        ticketCreatedMsg.textContent = `Ticket ${ticketId} created`;
+        ticketCreatedMsg.classList.remove("hidden");
+        renderTicketsList();
+        addAudit(currentUser.tenant_id, currentUser.id, "ticket_created", `${ticketId}: ${activeDraft.title}`);
+      }
+
+      function handleFeedbackClick() {
+        feedbackYesBtn.disabled = true;
+        feedbackNoBtn.disabled = true;
+        feedbackThanks.classList.remove("hidden");
+      }
+
+      userSwitch.addEventListener("change", () => {
+        currentUser = USERS[userSwitch.value] || USERS.asha;
+        renderHeader();
+        resetAnswerCard();
+        renderMyData();
+        renderTicketsList();
+        renderAuditTab();
+      });
+
+      signOutBtn.addEventListener("click", () => {
+        workspace.classList.add("hidden");
+        document.getElementById("topbarControls").classList.add("hidden");
+        signedOutCard.classList.remove("hidden");
+      });
+
+      signInBtn.addEventListener("click", () => {
+        signedOutCard.classList.add("hidden");
+        document.getElementById("topbarControls").classList.remove("hidden");
+        workspace.classList.remove("hidden");
+      });
+
+      for (const [tabName, btn] of Object.entries(tabButtons)) {
+        btn.addEventListener("click", () => switchTab(tabName));
+      }
+
+      askBtn.addEventListener("click", handleAsk);
+      questionInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") handleAsk();
+      });
+
+      raiseTicketBtn.addEventListener("click", () => {
+        ticketProblemInput.value = lastQuestion || questionInput.value.trim();
+        switchTab("helpdesk");
+        ticketProblemInput.focus();
+      });
+
+      feedbackYesBtn.addEventListener("click", handleFeedbackClick);
+      feedbackNoBtn.addEventListener("click", handleFeedbackClick);
+      draftTicketBtn.addEventListener("click", handleDraftTicket);
+      confirmTicketBtn.addEventListener("click", handleConfirmTicket);
+
+      verifyChainBtn.addEventListener("click", renderAuditTab);
+      tamperAuditBtn.addEventListener("click", () => {
+        if (auditLog.length > 0) {
+          auditLog[0].detail = "TAMPERED BY ATTACKER";
+          renderAuditTab();
+        }
+      });
+      resetAuditBtn.addEventListener("click", seedInitialAudit);
+
+      seedInitialAudit();
+      renderHeader();
+      renderMyData();
+      renderTicketsList();
+      renderAuditTab();
+    })();
+  </script>
+</body>
+</html>

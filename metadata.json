@@ -1,0 +1,6 @@
+{
+  "name": "PolicyDesk",
+  "description": "AI-powered policy Q&A, support ticket triage, and approval workspace",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

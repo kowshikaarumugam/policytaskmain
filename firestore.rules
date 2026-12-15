@@ -1,0 +1,208 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- HARDENED GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+    function isValidPolicyDoc(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+             data.category in ['SECURITY', 'HR', 'COMPLIANCE', 'SUPPORT', 'GENERAL'] &&
+             data.version is string && data.version.size() >= 1 && data.version.size() <= 24 &&
+             data.content is string && data.content.size() >= 10 && data.content.size() <= 8000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSupportTicket(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 140 &&
+             data.requester is string && data.requester.size() >= 2 && data.requester.size() <= 100 &&
+             data.description is string && data.description.size() >= 5 && data.description.size() <= 4000 &&
+             data.category in ['BILLING', 'ACCESS', 'COMPLIANCE', 'GENERAL'] &&
+             data.priority in ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] &&
+             data.status in ['OPEN', 'TRIAGED', 'AWAITING_APPROVAL', 'RESOLVED'] &&
+             data.requiresApproval is bool &&
+             (!('aiSummary' in data) || (data.aiSummary is string && data.aiSummary.size() <= 1500)) &&
+             (!('suggestedReply' in data) || (data.suggestedReply is string && data.suggestedReply.size() <= 3000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPendingAction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.ticketId) &&
+             data.ticketSubject is string && data.ticketSubject.size() >= 1 && data.ticketSubject.size() <= 140 &&
+             data.actionTitle is string && data.actionTitle.size() >= 3 && data.actionTitle.size() <= 160 &&
+             data.rationale is string && data.rationale.size() >= 3 && data.rationale.size() <= 1000 &&
+             data.riskLevel in ['MEDIUM', 'HIGH', 'CRITICAL'] &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             (!('reviewerNote' in data) || (data.reviewerNote is string && data.reviewerNote.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPolicyInteraction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.question is string && data.question.size() >= 2 && data.question.size() <= 1000 &&
+             data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 8000 &&
+             data.citedPolicyTitles is list && data.citedPolicyTitles.size() <= 10 &&
+             (data.citedPolicyTitles.size() == 0 || data.citedPolicyTitles[0] is string) &&
+             data.feedbackRating in ['NONE', 'HELPFUL', 'NEEDS_REVIEW'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAuditLogEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.actorEmail is string && data.actorEmail.size() >= 1 && data.actorEmail.size() <= 120 &&
+             data.eventType in [
+               'POLICY_CREATED', 'POLICY_UPDATED', 'POLICY_DELETED',
+               'TICKET_CREATED', 'TICKET_TRIAGED', 'TICKET_RESOLVED',
+               'ACTION_APPROVED', 'ACTION_REJECTED', 'EVAL_RUN', 'QA_ASKED'
+             ] &&
+             data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 160 &&
+             data.details is string && data.details.size() >= 1 && data.details.size() <= 600 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidGoldenEval(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.question is string && data.question.size() >= 5 && data.question.size() <= 500 &&
+             data.expectedTopic is string && data.expectedTopic.size() >= 2 && data.expectedTopic.size() <= 200 &&
+             data.lastScore is int && data.lastScore >= 0 && data.lastScore <= 100 &&
+             data.evalStatus in ['NOT_RUN', 'PASSED', 'NEEDS_WORK'] &&
+             (!('lastAnswer' in data) || (data.lastAnswer is string && data.lastAnswer.size() <= 4000)) &&
+             (!('rationale' in data) || (data.rationale is string && data.rationale.size() <= 1000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- USER-SCOPED WORKSPACE COLLECTIONS ---
+    match /users/{userId} {
+      allow get, create, update, delete, list: if false;
+
+      match /policies/{policyId} {
+        allow get: if isOwner(userId) && isValidId(policyId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(policyId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'version', 'content', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'version', 'content', 'createdAt', 'updatedAt']) &&
+                         isValidPolicyDoc(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(policyId) &&
+                         isValidPolicyDoc(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'version', 'content', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(policyId);
+      }
+
+      match /tickets/{ticketId} {
+        allow get: if isOwner(userId) && isValidId(ticketId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(ticketId) &&
+                         incoming().keys().hasAll(['userId', 'subject', 'requester', 'description', 'category', 'priority', 'status', 'requiresApproval', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subject', 'requester', 'description', 'category', 'priority', 'status', 'aiSummary', 'suggestedReply', 'requiresApproval', 'createdAt', 'updatedAt']) &&
+                         isValidSupportTicket(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(ticketId) &&
+                         isValidSupportTicket(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'RESOLVED' && (
+                           // Action: AI Triage result update
+                           incoming().diff(existing()).affectedKeys().hasOnly(['category', 'priority', 'status', 'aiSummary', 'suggestedReply', 'requiresApproval', 'updatedAt']) ||
+                           // Action: Resolve ticket
+                           (incoming().status == 'RESOLVED' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                         );
+        allow delete: if isOwner(userId) && isValidId(ticketId);
+      }
+
+      match /pending_actions/{actionId} {
+        allow get: if isOwner(userId) && isValidId(actionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(actionId) &&
+                         incoming().keys().hasAll(['userId', 'ticketId', 'ticketSubject', 'actionTitle', 'rationale', 'riskLevel', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'ticketId', 'ticketSubject', 'actionTitle', 'rationale', 'riskLevel', 'status', 'reviewerNote', 'createdAt', 'updatedAt']) &&
+                         incoming().status == 'PENDING' &&
+                         isValidPendingAction(incoming(), userId) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/tickets/$(incoming().ticketId));
+        allow update: if isOwner(userId) && isValidId(actionId) &&
+                         isValidPendingAction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status == 'PENDING' &&
+                         incoming().status in ['APPROVED', 'REJECTED'] &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewerNote', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(actionId);
+      }
+
+      match /interactions/{interactionId} {
+        allow get: if isOwner(userId) && isValidId(interactionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(interactionId) &&
+                         incoming().keys().hasAll(['userId', 'question', 'answer', 'citedPolicyTitles', 'feedbackRating', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'question', 'answer', 'citedPolicyTitles', 'feedbackRating', 'createdAt', 'updatedAt']) &&
+                         isValidPolicyInteraction(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(interactionId) &&
+                         isValidPolicyInteraction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['feedbackRating', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(interactionId);
+      }
+
+      match /audit_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'actorEmail', 'eventType', 'targetTitle', 'details', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'actorEmail', 'eventType', 'targetTitle', 'details', 'createdAt']) &&
+                         isValidAuditLogEntry(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      match /evals/{evalId} {
+        allow get: if isOwner(userId) && isValidId(evalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(evalId) &&
+                         incoming().keys().hasAll(['userId', 'question', 'expectedTopic', 'lastScore', 'evalStatus', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'question', 'expectedTopic', 'lastAnswer', 'lastScore', 'evalStatus', 'rationale', 'createdAt', 'updatedAt']) &&
+                         isValidGoldenEval(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(evalId) &&
+                         isValidGoldenEval(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['lastAnswer', 'lastScore', 'evalStatus', 'rationale', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(evalId);
+      }
+    }
+  }
+}

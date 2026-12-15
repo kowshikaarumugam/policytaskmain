@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "PolicyDoc": {
+      "title": "PolicyDoc",
+      "description": "A tenant-scoped policy document used for grounded AI Q&A and ticket triage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Policy document title (3..120 chars)" },
+        "category": { "type": "string", "enum": ["SECURITY", "HR", "COMPLIANCE", "SUPPORT", "GENERAL"] },
+        "version": { "type": "string", "description": "Policy version label (1..24 chars)" },
+        "content": { "type": "string", "description": "Full policy text (10..8000 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "category", "version", "content", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "A support ticket triaged by Gemini AI with optional human-in-the-loop approval escalation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "subject": { "type": "string", "description": "Ticket subject (3..140 chars)" },
+        "requester": { "type": "string", "description": "Requester name or team (2..100 chars)" },
+        "description": { "type": "string", "description": "Ticket body (5..4000 chars)" },
+        "category": { "type": "string", "enum": ["BILLING", "ACCESS", "COMPLIANCE", "GENERAL"] },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "URGENT"] },
+        "status": { "type": "string", "enum": ["OPEN", "TRIAGED", "AWAITING_APPROVAL", "RESOLVED"] },
+        "aiSummary": { "type": "string", "description": "Optional AI triage summary (0..1500 chars)" },
+        "suggestedReply": { "type": "string", "description": "Optional AI policy-grounded draft reply (0..3000 chars)" },
+        "requiresApproval": { "type": "boolean", "description": "Whether human approval is required" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "subject", "requester", "description", "category", "priority", "status", "requiresApproval", "createdAt", "updatedAt"]
+    },
+    "PendingAction": {
+      "title": "PendingAction",
+      "description": "A human-in-the-loop approval request linked to a triaged support ticket.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "ticketId": { "type": "string", "description": "Associated SupportTicket document ID" },
+        "ticketSubject": { "type": "string", "description": "Ticket subject snapshot (1..140 chars)" },
+        "actionTitle": { "type": "string", "description": "Proposed action summary (3..160 chars)" },
+        "rationale": { "type": "string", "description": "Policy rationale (3..1000 chars)" },
+        "riskLevel": { "type": "string", "enum": ["MEDIUM", "HIGH", "CRITICAL"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "reviewerNote": { "type": "string", "description": "Optional reviewer decision note (0..500 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "ticketId", "ticketSubject", "actionTitle", "rationale", "riskLevel", "status", "createdAt", "updatedAt"]
+    },
+    "PolicyInteraction": {
+      "title": "PolicyInteraction",
+      "description": "Logged policy Q&A interaction with cited policy titles and user feedback rating.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "question": { "type": "string", "description": "User question (2..1000 chars)" },
+        "answer": { "type": "string", "description": "AI policy answer (1..8000 chars)" },
+        "citedPolicyTitles": { "type": "array", "description": "Up to 10 cited policy document titles" },
+        "feedbackRating": { "type": "string", "enum": ["NONE", "HELPFUL", "NEEDS_REVIEW"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "question", "answer", "citedPolicyTitles", "feedbackRating", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable append-only audit log entry for governance actions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "actorEmail": { "type": "string", "description": "Actor display or email (1..120 chars)" },
+        "eventType": { "type": "string", "enum": ["POLICY_CREATED", "POLICY_UPDATED", "POLICY_DELETED", "TICKET_CREATED", "TICKET_TRIAGED", "TICKET_RESOLVED", "ACTION_APPROVED", "ACTION_REJECTED", "EVAL_RUN", "QA_ASKED"] },
+        "targetTitle": { "type": "string", "description": "Target item title (1..160 chars)" },
+        "details": { "type": "string", "description": "Human-readable audit details (1..600 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "actorEmail", "eventType", "targetTitle", "details", "createdAt"]
+    },
+    "GoldenEval": {
+      "title": "GoldenEval",
+      "description": "Golden evaluation benchmark question tested against the active policy library.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "question": { "type": "string", "description": "Golden evaluation question (5..500 chars)" },
+        "expectedTopic": { "type": "string", "description": "Expected policy topic or rule (2..200 chars)" },
+        "lastAnswer": { "type": "string", "description": "Optional latest Gemini answer (0..4000 chars)" },
+        "lastScore": { "type": "integer", "description": "Score 0..100" },
+        "evalStatus": { "type": "string", "enum": ["NOT_RUN", "PASSED", "NEEDS_WORK"] },
+        "rationale": { "type": "string", "description": "Optional scoring rationale (0..1000 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "question", "expectedTopic", "lastScore", "evalStatus", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/policies/{policyId}": {
+      "schema": { "$ref": "#/entities/PolicyDoc" },
+      "description": "User-scoped policy knowledge base documents"
+    },
+    "/users/{userId}/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User-scoped support tickets for AI triage"
+    },
+    "/users/{userId}/pending_actions/{actionId}": {
+      "schema": { "$ref": "#/entities/PendingAction" },
+      "description": "User-scoped human-in-the-loop approval queue"
+    },
+    "/users/{userId}/interactions/{interactionId}": {
+      "schema": { "$ref": "#/entities/PolicyInteraction" },
+      "description": "User-scoped AI policy Q&A history and feedback"
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable append-only governance audit trail"
+    },
+    "/users/{userId}/evals/{evalId}": {
+      "schema": { "$ref": "#/entities/GoldenEval" },
+      "description": "Golden evaluation questions and test results"
+    }
+  }
+}
