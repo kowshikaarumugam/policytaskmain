@@ -281,3 +281,49 @@ def verify_audit_chain(conn: sqlite3.Connection) -> bool:
             return False
         expected_prev = row["row_hash"]
     return True
+
+
+def add_interaction(
+    conn: sqlite3.Connection,
+    interaction_id: str,
+    tenant_id: str,
+    user_id: str,
+    question: str,
+    answer: object,
+    now: float,
+) -> None:
+    citations_json = json.dumps(
+        [
+            {
+                "number": c.number,
+                "doc_id": c.doc_id,
+                "title": c.title,
+                "section": c.section,
+            }
+            for c in getattr(answer, "citations", ())
+        ]
+    )
+    conn.execute(
+        """
+        INSERT INTO interactions (
+            id, tenant_id, user_id, question, status, answer, citations,
+            prompt_version, model, input_tokens, output_tokens, cost_usd, cached, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            interaction_id,
+            tenant_id,
+            user_id,
+            question,
+            answer.status,
+            answer.text,
+            citations_json,
+            getattr(answer, "prompt_version", ""),
+            getattr(answer, "model", ""),
+            int(getattr(answer, "input_tokens", 0)),
+            int(getattr(answer, "output_tokens", 0)),
+            float(getattr(answer, "cost_usd", 0.0)),
+            1 if getattr(answer, "cached", False) else 0,
+            float(now),
+        ),
+    )

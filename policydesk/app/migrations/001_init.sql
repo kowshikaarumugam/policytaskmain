@@ -61,3 +61,22 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_tenant_time ON audit_log (tenant_id, created_at);
+
+CREATE TABLE IF NOT EXISTS interactions (
+    id             TEXT PRIMARY KEY,
+    tenant_id      TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    user_id        TEXT NOT NULL,
+    question       TEXT NOT NULL,
+    status         TEXT NOT NULL,
+    answer         TEXT NOT NULL,
+    citations      TEXT NOT NULL DEFAULT '[]',
+    prompt_version TEXT NOT NULL DEFAULT '',
+    model          TEXT NOT NULL DEFAULT '',
+    input_tokens   INTEGER NOT NULL DEFAULT 0,
+    output_tokens  INTEGER NOT NULL DEFAULT 0,
+    cost_usd       REAL NOT NULL DEFAULT 0.0,
+    cached         INTEGER NOT NULL DEFAULT 0,
+    created_at     REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_interactions_tenant_time ON interactions (tenant_id, created_at);

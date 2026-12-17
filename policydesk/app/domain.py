@@ -88,3 +88,25 @@ class Hit:
     overlap: int
     similarity: float
 
+
+@dataclass(frozen=True)
+class Citation:
+    number: int
+    doc_id: str
+    title: str
+    section: str
+    excerpt: str
+
+
+@dataclass(frozen=True)
+class Answer:
+    status: str
+    text: str
+    citations: tuple[Citation, ...] = ()
+    cached: bool = False
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float = 0.0
+    prompt_version: str = ""
+    model: str = ""
+

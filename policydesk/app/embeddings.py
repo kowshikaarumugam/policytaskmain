@@ -32,7 +32,7 @@ class OfflineEmbedder:
     """Deterministic local embedder using word + character n-gram hashing."""
 
     name = "offline"
-    min_similarity = 0.15
+    min_similarity = 0.35
 
     def __init__(self, dims: int = 128) -> None:
         self.dims = dims
