@@ -35,6 +35,30 @@ class ProviderError(AppError):
         self.status = status
 
 
+class Unauthorized(AppError):
+    status, code = 401, "not_signed_in"
+
+    def __init__(self, message: str = "Sign in required.", code: str = "not_signed_in"):
+        super().__init__(message)
+        self.code = code
+
+
+class Forbidden(AppError):
+    status, code = 403, "forbidden"
+
+    def __init__(self, message: str = "You do not have permission for this action.", code: str = "forbidden"):
+        super().__init__(message)
+        self.code = code
+
+
+class NotFound(AppError):
+    status, code = 404, "not_found"
+
+
+class PayloadTooLarge(AppError):
+    status, code = 413, "too_large"
+
+
 @dataclass(frozen=True)
 class Completion:
     text: str

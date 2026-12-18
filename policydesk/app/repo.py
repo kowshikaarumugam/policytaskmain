@@ -327,3 +327,138 @@ def add_interaction(
             float(now),
         ),
     )
+
+
+def add_session(
+    conn: sqlite3.Connection,
+    jti: str,
+    user_id: str,
+    tenant_id: str,
+    expires_at: float,
+    now: float,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO sessions (jti, user_id, tenant_id, expires_at, revoked, created_at)
+        VALUES (?, ?, ?, ?, 0, ?)
+        """,
+        (jti, user_id, tenant_id, float(expires_at), float(now)),
+    )
+
+
+def is_session_active(conn: sqlite3.Connection, jti: str, now: float) -> bool:
+    row = conn.execute(
+        """
+        SELECT expires_at, revoked
+        FROM sessions
+        WHERE jti = ?
+        """,
+        (jti,),
+    ).fetchone()
+    if row is None:
+        return False
+    if int(row["revoked"]) != 0:
+        return False
+    return float(row["expires_at"]) > float(now)
+
+
+def revoke_session(conn: sqlite3.Connection, jti: str) -> None:
+    conn.execute("UPDATE sessions SET revoked = 1 WHERE jti = ?", (jti,))
+
+
+def add_ticket(
+    conn: sqlite3.Connection,
+    ticket_id: str,
+    tenant_id: str,
+    user_id: str,
+    subject: str,
+    detail: str,
+    department: str,
+    now: float,
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO tickets (id, tenant_id, user_id, subject, detail, department, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'open', ?)
+        """,
+        (ticket_id, tenant_id, user_id, subject, detail, department, float(now)),
+    )
+
+
+def list_tickets(conn: sqlite3.Connection, user: User) -> list[sqlite3.Row]:
+    if user.role == "admin":
+        return conn.execute(
+            """
+            SELECT id, tenant_id, user_id, subject, detail, department, status, created_at
+            FROM tickets
+            WHERE tenant_id = ?
+            ORDER BY created_at DESC, id DESC
+            """,
+            (user.tenant_id,),
+        ).fetchall()
+    return conn.execute(
+        """
+        SELECT id, tenant_id, user_id, subject, detail, department, status, created_at
+        FROM tickets
+        WHERE tenant_id = ? AND user_id = ?
+        ORDER BY created_at DESC, id DESC
+        """,
+        (user.tenant_id, user.id),
+    ).fetchall()
+
+
+def update_ticket_status(
+    conn: sqlite3.Connection, tenant_id: str, ticket_id: str, status: str
+) -> bool:
+    cursor = conn.execute(
+        """
+        UPDATE tickets
+        SET status = ?
+        WHERE tenant_id = ? AND id = ?
+        """,
+        (status, tenant_id, ticket_id),
+    )
+    return cursor.rowcount > 0
+
+
+def list_audit_logs(
+    conn: sqlite3.Connection, tenant_id: str, limit: int = 50
+) -> list[sqlite3.Row]:
+    safe_limit = max(1, min(int(limit), 200))
+    return conn.execute(
+        """
+        SELECT seq, tenant_id, actor_id, action, detail, created_at, prev_hash, row_hash
+        FROM audit_log
+        WHERE tenant_id = ?
+        ORDER BY seq DESC
+        LIMIT ?
+        """,
+        (tenant_id, safe_limit),
+    ).fetchall()
+
+
+def list_interactions_for_user(
+    conn: sqlite3.Connection, tenant_id: str, user_id: str, limit: int = 25
+) -> list[sqlite3.Row]:
+    safe_limit = max(1, min(int(limit), 100))
+    return conn.execute(
+        """
+        SELECT id, tenant_id, user_id, question, status, answer, citations,
+               prompt_version, model, input_tokens, output_tokens, cost_usd, cached, created_at
+        FROM interactions
+        WHERE tenant_id = ? AND user_id = ?
+        ORDER BY created_at DESC, id DESC
+        LIMIT ?
+        """,
+        (tenant_id, user_id, safe_limit),
+    ).fetchall()
+
+
+def delete_user_interactions(
+    conn: sqlite3.Connection, tenant_id: str, user_id: str
+) -> int:
+    cursor = conn.execute(
+        "DELETE FROM interactions WHERE tenant_id = ? AND user_id = ?",
+        (tenant_id, user_id),
+    )
+    return int(cursor.rowcount)

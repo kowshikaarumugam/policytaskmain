@@ -80,3 +80,28 @@ CREATE TABLE IF NOT EXISTS interactions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_interactions_tenant_time ON interactions (tenant_id, created_at);
+
+CREATE TABLE IF NOT EXISTS tickets (
+    id         TEXT PRIMARY KEY,
+    tenant_id  TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    user_id    TEXT NOT NULL,
+    subject    TEXT NOT NULL,
+    detail     TEXT NOT NULL,
+    department TEXT NOT NULL DEFAULT 'general',
+    status     TEXT NOT NULL DEFAULT 'open',
+    created_at REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_tickets_tenant_time ON tickets (tenant_id, created_at);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    jti        TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    tenant_id  TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    expires_at REAL NOT NULL,
+    revoked    INTEGER NOT NULL DEFAULT 0,
+    created_at REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id, revoked);
+
